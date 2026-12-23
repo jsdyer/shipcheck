@@ -1,0 +1,22 @@
+{
+  "id": "shipcheck",
+  "title": "Ship Check",
+  "description": "Explore cruise ship sanitation inspections, compare two CDC reports and find 2027 calls in Vancouver and Victoria.",
+  "category": "places",
+  "tags": [
+    "cruise ships",
+    "inspections",
+    "CDC",
+    "Vancouver",
+    "Victoria"
+  ],
+  "icon": "map",
+  "url": "/shipcheck/",
+  "source": "https://github.com/jsdyer/shipcheck",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "snapshot",
+    "detail": "U.S. CDC Green Sheet and rolling 100 report captured December 22, 2026, with BC calls from the Port Window snapshot for 2027."
+  }
+}
