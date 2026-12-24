@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en-CA"><head>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
@@ -38,6 +39,11 @@
 <div class="bar"><h2>Find a ship</h2><button id="download">↓ Export CSV</button></div>
 <p id="scope" class="muted">The latest dates in this U.S. snapshot range from January 2025 to October 2026. An inspection describes one day. It cannot predict conditions on a future sailing.</p>
 <div id="controls">
+<div id="daybar">
+<label>2027 visit date (optional)<input type="date" min="2027-01-01" max="2027-12-31" id="visit"></label>
+<button id="may">Try May 7</button>
+<button id="dayclear">Any day</button>
+</div><div id="ondate" hidden></div>
 <div id="pills" class="pills" role="group" aria-label="Show ships by report"></div>
 <div class="fields">
 <label>Ship name<input type="search" id="q" placeholder="Try Carnival Breeze" autocomplete="off"></label>
@@ -64,6 +70,7 @@
 <p><a href="https://claalaska.com/wp-content/uploads/2026/10/VAN-Vancouver-2027.pdf" target="_blank" rel="noreferrer">Vancouver PDF ↗</a> <a href="https://claalaska.com/wp-content/uploads/2026/10/VIC-Victoria-2027.pdf" target="_blank" rel="noreferrer">Victoria PDF ↗</a> <a target="_blank" rel="noreferrer" href="https://coolcode.ca/portwindow/">Port Window ↗</a></p>
 </details>
 <div class="end">COOLCODE.CA &nbsp; / &nbsp; <a href="{{SOURCE_URL}}">Source code</a> &nbsp; / &nbsp; {{ISSUE_LINK}} &nbsp; • &nbsp; PUBLIC RECORDS CAPTURED 22 DEC 2026</div>
+<div class="other-tools"><strong>Keep exploring</strong><a href="https://coolcode.ca/portwindow/">Find other ships in port ↗</a><a href="https://coolcode.ca/ferryrecord/">Explore ferry service records ↗</a></div>
 </main>
 <noscript>Turn on JavaScript to filter the dated records. <a href="./data/ships.json">Download the records</a></noscript>
 </body></html>

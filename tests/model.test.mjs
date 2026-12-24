@@ -12,3 +12,9 @@ test('new ships can be matched by port and fragment',()=>{
  assert.equal(m.matches(row,'VIC','xam'),true)
  assert.equal(m.matches(row,'VAN','Example'),false)
 })
+
+test('date and port include unlinked entries without borrowing a score',()=>{
+ const records=[{ship:'A',score:99,calls:[['VAN','2027-07-06'],['VIC','2027-07-05']]},{ship:'B',score:null,calls:[['VAN','2027-07-06']]}]
+ assert.deepEqual(m.summary(records,'VAN','2027-07-06'),{entries:2,unresolved:1})
+ assert.deepEqual(m.summary(records,'VIC','2027-07-06'),{entries:0,unresolved:0})
+})

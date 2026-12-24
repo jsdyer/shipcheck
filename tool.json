@@ -1,14 +1,17 @@
 {
   "id": "shipcheck",
   "title": "Ship Check",
-  "description": "Explore cruise ship sanitation inspections, compare two CDC reports and find 2027 calls in Vancouver and Victoria.",
+  "description": "Compare cruise ship inspection dates and scores. Find ships scheduled for Vancouver and Victoria on a day you choose.",
   "category": "places",
   "tags": [
     "cruise ships",
     "inspections",
     "CDC",
     "Vancouver",
-    "Victoria"
+    "Victoria",
+    "sanitation",
+    "ship scores",
+    "cruise ports"
   ],
   "icon": "map",
   "url": "/shipcheck/",

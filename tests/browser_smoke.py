@@ -46,6 +46,16 @@ with sync_playwright() as pl:
             fits()
         assert page.locator('#detail .dates a').count()==12
         fits()
+        page.click('#may')
+        assert '7 scheduled' in page.inner_text('#ondate')
+        assert '6 matched' in page.inner_text('#ondate')
+        page.locator('#ondate button').click()
+        assert page.locator('.row').count()==1
+        assert 'GREG MORTIMER' in page.inner_text('#detail')
+        page.reload()
+        page.wait_for_selector('#ready',state='attached')
+        assert 'GREG MORTIMER' in page.inner_text('#detail')
+        fits()
         assert not errors,errors
         page.close()
     browser.close()

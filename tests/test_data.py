@@ -4,7 +4,7 @@ from pathlib import Path
 class Evidence(unittest.TestCase):
     def test_edition(self):
         path=Path('web/data')
-        self.assertEqual(json.loads(Path('config/edition.json').read_text())['reviewed'],'2026-12-22')
+        self.assertEqual(json.loads(Path('config/edition.json').read_text())['reviewed'],'2026-12-23')
         import datetime
         d=json.loads((path/'ships.json').read_text())
         r=d['rows']

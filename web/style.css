@@ -80,3 +80,25 @@ nav a{text-decoration:none}
 [data-coolcode-commitments]{margin-top:12px}
 [data-coolcode-commitments] small{font:400 .8rem system-ui;letter-spacing:normal;text-transform:none}
 .prompt p{font-weight:450}
+
+.other-tools,.shareLine{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.2rem;margin:1.1rem 0;font-size:.9rem}
+.other-tools{border-top:1px solid var(--edge,#c2d1cf);padding:1.3rem 0}
+.shareLine button{padding:7px 11px;font-size:.86rem}
+.shareLine input{flex-basis:100%;font-size:.82rem;padding:7px}
+.shareLine [role=status]{font-size:.8rem}
+[hidden]{display:none!important}
+:focus-visible{outline-offset:2px}
+@media(max-width:700px){#items{max-height:195px}.picks button{min-height:40px}.filters button{height:40px!important}.shareLine{gap:.5rem}}
+
+#daybar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
+#daybar button{min-height:44px}#may{background:var(--ice)}
+#ondate{padding:14px 16px;background:var(--ice);border-radius:10px;margin:14px 0}
+#ondate div{color:var(--gray);margin:.4rem 0}
+#ondate a,#ondate button{margin:6px 14px 5px 0;font-size:.87rem}
+.distribution{font-size:.88rem;color:var(--gray);padding:16px 0 0}
+.track{margin:16px 6px 0}
+.range{position:relative;height:9px;border-radius:10px;background:linear-gradient(90deg,#eba866 0 86%,#087a71 86%)}
+.range span{position:absolute;top:-5px;transform:translateX(-50%);width:8px;height:19px;border-radius:4px;background:var(--navy);outline:1px solid white}
+.ends{display:flex;justify-content:space-between;font-size:.77rem;margin:5px 0}
+.ends span:nth-child(2){margin-left:auto;margin-right:6%}
+@media(max-width:530px){#daybar label{width:100%}#daybar button{flex:1}#daybar input{min-width:0;width:100%}.fields label{min-width:0}}

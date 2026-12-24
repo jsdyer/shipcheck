@@ -1,4 +1,5 @@
-import {later,gap,calls,matches} from './model.mjs'
+import {shareLine} from './share.mjs'
+import {later,gap,calls,matches,summary} from './model.mjs'
 const data=await fetch('./data/ships.json').then(r=>r.json())
 for(const name of [...data.rows.map(r=>r.ship),...data.orphan.map(r=>r[0])]){
  if (/[<>&"]/.test(name)) throw Error("Invalid ship label")
@@ -18,8 +19,55 @@ const date=(v,short=false)=>new Date(v+'T12:00:00Z').toLocaleDateString('en-US',
 const link=(url,title)=>'<a target="_blank" rel="noreferrer" href="'+url+'">'+title+' ↗</a>';
 const latest='https://wwwn.cdc.gov/inspectionquerytool/InspectionGreenSheetRpt.aspx',perfect='https://wwwn.cdc.gov/inspectionquerytool/inspectionwith100score.aspx';
 const full='https://wwwn.cdc.gov/InspectionQueryTool/InspectionDetailReport.aspx?ColI=MjM2ODA1MDE%3D-MG8u8VzCf%2Bs%3D';
-function stops(r){return calls(r,$('port').value)}
+function stops(r){return calls(r,$('port').value,$('visit').value)}
+function showDay(){
+ const d=$('visit').value,place=$('port').value,info=$('ondate')
+ info.hidden=!d
+ info.replaceChildren()
+ if(!d)return
+ if(!/^2027-/.test(d)){info.textContent='This snapshot covers only 2027. Choose a date in 2027.';return}
+ const {entries,unresolved}=summary([...rows,...missing],place,d)
+ const tag=document.createElement('strong')
+ tag.textContent=date(d)+' · '+(names[place]||'Both ports')+' · '+entries+' scheduled '+(entries===1?'entry':'entries')
+ info.append(tag)
+ const text=document.createElement('div')
+ text.textContent=entries?(entries-unresolved)+' matched by name, '+unresolved+' without a match. Totals include all ship names before the search and report filters.':'No scheduled entries in this capture. The schedule may change.'
+ info.append(text)
+ if(unresolved){
+  const button=document.createElement('button')
+  button.textContent=view==='missing'?'Show matched ships':'Show unmatched names'
+  button.onclick=()=>{view=view==='missing'?'all':'missing';chosen='';$('q').value='';render()}
+  info.append(button)
+ }
+ for(const code of ['VAN','VIC']){
+  if(names[place] && place!==code)continue
+  const a=document.createElement('a')
+  a.href='https://coolcode.ca/portwindow/?port='+code+'&date='+d+'#timeline'
+  a.textContent=names[code]+' schedule ↗'
+  info.append(a)
+ }
+}
+function recordLink(r){
+ const params=new URLSearchParams()
+ if(r)params.set('ship',r.ship)
+ if(view!=='all')params.set('view',view)
+ if($('visit').value)params.set('date',$('visit').value)
+ if($('port').value)params.set('port',$('port').value)
+ return location.origin+location.pathname+(params.size?'#'+params:'')
+}
+function loadRecord(){
+ const params=new URLSearchParams(location.hash.slice(1))
+ view=Object.hasOwn(views,params.get('view'))?params.get('view'):'all'
+ chosen=params.get('ship')||'Carnival Breeze'
+ $('visit').value=/^2027-\d\d-\d\d$/.test(params.get('date'))?params.get('date'):''
+ $('port').value=['VIC','VAN','BC'].includes(params.get('port'))?params.get('port'):''
+ $('q').value=''
+ render()
+}
+
 function card(r){
+ history.replaceState(null,'',recordLink(r))
+
  if(!r){$('detail').innerHTML='<h3>No matching ships</h3><p>Try part of the name, reset the filters or check the unmatched BC names.</p>';return}
  const num=(lab,n,d)=>'<div class="number '+(n<86?'low':'')+'"><small>'+lab+'</small><b>'+n+'</b><time datetime="'+d+'">'+date(d)+'</time></div>';
  let s='<div class="tag">'+(r.score===null?'Schedule name only':'U.S. CDC • Vessel Sanitation Program')+'</div><h3>'+r.ship+'</h3>';
@@ -29,6 +77,15 @@ function card(r){
  if(r.ship==='Celebrity Xcel')s+='<div class="note"><b>11 entries under “Violation”</b><br>The April 22 report includes missing wording on a safety sign and low light at a storage rack. Some item numbers recur. '+link(full,'Read the CDC report')+'</div>';
  s+='<div class="flex">'+link(latest,'Green Sheet')+(r.perfect?link(perfect,'Rolling 100 list'):'')+link('https://wwwn.cdc.gov/inspectionquerytool/InspectionSearch.aspx','Search history')+'</div>';
  }else s+='<p>No exact name match in the U.S. snapshot. A blank score says nothing about inspection status.</p>';
+ if(r.score!==null){
+ const y=r.score, range=document.createElement('div')
+ range.className='range'
+ const tick=document.createElement('span')
+ tick.style.left=String(y/100*100)+'%'
+ range.append(tick)
+ const count=rows.filter(x=>x.score===y).length
+ s+='<div class="distribution"><div class="tag">All '+rows.length+' latest results</div><div class="track">'+range.outerHTML+'</div><div class="ends"><span>0</span><span>86 · cutoff</span><span>100</span></div>'+count+' '+(count===1?'ship has':'ships have')+' this same score. The latest inspection dates differ by ship.</div>'
+ }
  const cs=stops(r);
  s+='<div class="stop"><div class="tag">2027 BC schedule</div>';
  if(cs.length===0)s+='<p>No exact match on either captured schedule. Other spellings are possible.</p>';
@@ -40,16 +97,18 @@ function card(r){
  }
  }
  $('detail').innerHTML=s+'</div><a class="mobile" style="display:none;margin-top:18px" href="#explore">↑ Back to search</a>';
+ shareLine($('detail'),()=>recordLink(r))
 }
 function render(reset=true){
+ showDay()
  const list=$('list'),search=$('q').value.trim().toLowerCase(),port=$('port').value,order=$('sort').value;
  document.querySelectorAll('#pills button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  $('hint').textContent=views[view][2];
- visible=views[view][1].filter(r=>matches(r,port,search));
+ visible=views[view][1].filter(r=>matches(r,port,search,$('visit').value));
  visible.sort((a,b)=>(order==='date'?b.date.localeCompare(a.date):order==='score'?a.score-b.score:0)||a.ship.localeCompare(b.ship));
  if(!visible.some(r=>r.ship===chosen))chosen=visible[0]?.ship||'';
  let n=visible.length,c=visible.reduce((s,r)=>s+stops(r).length,0);
- $('count').textContent=n+' '+(view==='missing'?'schedule name':'ship')+(n===1?'':'s')+(port||view==='missing'?' • '+c+' scheduled '+(c===1?'entry':'entries'):'');
+ $('count').textContent=n+' '+(view==='missing'?'schedule name':'ship')+(n===1?'':'s')+(port||$('visit').value||view==='missing'?' • '+c+' scheduled '+(c===1?'entry':'entries'):'');
  $('download').disabled=n===0;
  list.innerHTML=visible.map((r,i)=>'<button class="row" data-idx="'+i+'" aria-current="'+(chosen===r.ship)+'"><div>'+r.ship+'<span>'+(r.date?date(r.date):'Unmatched')+(r.calls.length?' · '+stops(r).length+' BC '+(stops(r).length===1?'call':'calls'): '')+'</span></div><b class="'+(r.score!==null&&r.score<86?'warn':'')+'">'+(later(r)?'100 → ':'')+(r.score??'—')+'</b><i>›</i></button>').join('')||'<p class="muted">No results in this view.</p>';
  card(visible.find(r=>r.ship===chosen));
@@ -64,7 +123,7 @@ function choose(ship,focus=false){
 $('list').onclick=e=>{const r=e.target.closest('.row');if(r)choose(visible[Number(r.dataset.idx)].ship,matchMedia('(max-width:740px)').matches)};
 $('pills').innerHTML=Object.entries(views).map(([k,v])=>'<button data-view="'+k+'">'+v[0]+' · '+v[1].length+'</button>').join('');
 $('pills').onclick=e=>{let k=e.target.dataset.view;if(!k)return;view=k;chosen='';$('q').value='';render()};
-function reset(ship=''){view='all';$('q').value=ship;$('port').value='';$('sort').value='name';chosen=ship;render()}
+function reset(ship=''){$('visit').value='';view='all';$('q').value=ship;$('port').value='';$('sort').value='name';chosen=ship;render()}
 $('clear').onclick=()=>reset();
 $('q').oninput=()=>{chosen='';render()};
 $('sort').onchange=$('port').onchange=()=>{chosen='';render()};
@@ -73,6 +132,9 @@ $('download').onclick=()=>{
  const csv=[['ship_name','latest_cdc_date','latest_cdc_score','rolling_100_date','vancouver_dates','victoria_dates','source_snapshot'],...visible.map(r=>[r.ship,r.date,r.score??'',r.perfect,...['VAN','VIC'].map(port=>stops(r).filter(c=>c[0]===port).map(c=>c[1]).join(' | ')),'2026-12-22'])].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='cruise-'+view+'-2026-12-22.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 };
-render();
-
+$('visit').onchange=()=>{chosen='';render()}
+$('dayclear').onclick=()=>{$('visit').value='';render()}
+$('may').onclick=()=>{view='all';$('q').value='';$('port').value='BC';chosen='Anthem of the Seas';$('visit').value='2027-05-07';render()}
+window.addEventListener('hashchange',()=>{if(location.hash.includes('='))loadRecord()})
+loadRecord()
 document.body.appendChild(document.createElement('span')).id='ready'
