@@ -6,9 +6,14 @@ Explore cruise ship sanitation inspections, compare two CDC reports and find 202
 
 <!-- coolcode:guide -->
 Choose After a 100 and open Carnival Breeze. The January 17, 2026 score was 100 and the May 14 score was 86, still satisfactory under the US threshold. Choose Anthem of the Seas for scheduled Vancouver visits. A score describes an inspection date and cannot predict future conditions.
-Try May 7 for a day with seven calls across the two ports. Six have an exact name match. Check the unmatched seventh before drawing conclusions from the scores.\n<!-- /coolcode:guide -->
+Try May 7, 2027 for a day with seven calls across the two ports. Six have an exact name match. Check the unmatched seventh before drawing conclusions from the scores.
+<!-- /coolcode:guide -->
 
-## Date search\n\nSelect a local visit date or open [May 7, 2027](https://coolcode.ca/shipcheck/#date=2027-05-07&port=BC). Date totals include every port entry before text and report filters. The CSV contains only the matching selection. The score marker shows the last published US inspection in this edition, never a forecast for the selected visit.\n\n## Data and methods
+## Date search
+
+Select a local visit date or open [May 7, 2027](https://coolcode.ca/shipcheck/#date=2027-05-07&port=BC). Date totals include every port entry before text and report filters. The CSV contains only the matching selection. The score marker shows the last published US inspection in this edition, never a forecast for the selected visit.
+
+## Data and methods
 
 U.S. CDC Green Sheet and rolling 100 report captured December 22, 2026, with BC calls from the Port Window snapshot for 2027. This is a fixed edition. Source pages can change independently.
 
