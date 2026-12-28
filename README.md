@@ -9,6 +9,10 @@ Choose After a 100 and open Carnival Breeze. The January 17, 2026 score was 100 
 Try May 7, 2027 for a day with seven calls across the two ports. Six have an exact name match. Check the unmatched seventh before drawing conclusions from the scores.
 <!-- /coolcode:guide -->
 
+## Find a ship
+
+Type part of a name to filter immediately. Select a result or press Enter to open its inspection and any scheduled calls. A shared ship link puts the record above the phone list. Expand **2027 BC visits & filters** for dates, reports, ports and sorting. Open the comparison on a record for the full score distribution. Keep the lookup and dated result ahead of the illustrated story on future editions.
+
 ## Date search
 
 Select a local visit date or open [May 7, 2027](https://coolcode.ca/shipcheck/#date=2027-05-07&port=BC). Date totals include every port entry before text and report filters. The CSV contains only the matching selection. The score marker shows the last published US inspection in this edition, never a forecast for the selected visit.

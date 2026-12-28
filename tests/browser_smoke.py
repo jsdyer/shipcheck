@@ -27,6 +27,27 @@ with sync_playwright() as pl:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
         fits()
         page.screenshot(path=f'browser-checks/{width}.png',full_page=True)
+        assert page.locator('#q').bounding_box()['y'] < 290
+        assert not page.is_visible('#visit')
+        assert page.locator('.row').first.is_visible()
+        page.fill('#q','Celebrity Xcel')
+        assert page.locator('#detail h3').bounding_box()['y'] < 550
+        assert '11 entries' in page.inner_text('#detail')
+        page.press('#q','Enter')
+        assert page.locator('#detail').evaluate('(el)=>el === document.activeElement')
+        page.reload()
+        page.wait_for_selector('#ready',state='attached')
+        page.evaluate("scrollTo(0,0)")
+        assert page.inner_text('#detail h3') == 'Celebrity Xcel'
+        assert page.locator('#detail h3').bounding_box()['y'] < 550
+        page.click('#detail summary')
+        assert page.is_visible('#detail .range')
+        page.click('#clear')
+        page.fill('#q','greg mortimer')
+        page.click('#broaden')
+        assert 'GREG MORTIMER' in page.inner_text('#detail')
+        page.click('#clear')
+        page.click('#filters summary')
         for view,n in [('all',207),('perfect',45),('later',15),('low',4),('gap',5),('missing',12),('all',207)]:
             page.locator('[data-view='+view+']').click()
             assert page.locator('.row').count()==n
@@ -56,6 +77,17 @@ with sync_playwright() as pl:
         page.wait_for_selector('#ready',state='attached')
         assert 'GREG MORTIMER' in page.inner_text('#detail')
         fits()
+        page.goto('http://127.0.0.1:%s/#methods'%server.server_port)
+        assert page.is_visible('#scope')
+        assert page.url.endswith('#methods')
+        page.goto('http://127.0.0.1:%s/#ship=Anthem+of+the+Seas&date=2027-05-07&port=BC'%server.server_port)
+        page.wait_for_selector('#ready',state='attached')
+        page.evaluate("scrollTo(0,0)")
+        assert page.locator('#detail .number:last-child time').bounding_box()['y'] < 800
+        assert page.inner_text('#detail h3')=='Anthem of the Seas'
+        page.click('#ondate summary')
+        assert '6 matched' in page.inner_text('#ondate')
+        assert page.locator('#detail .dates a').count()==1
         assert not errors,errors
         page.close()
     browser.close()

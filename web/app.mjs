@@ -20,15 +20,16 @@ const link=(url,title)=>'<a target="_blank" rel="noreferrer" href="'+url+'">'+ti
 const latest='https://wwwn.cdc.gov/inspectionquerytool/InspectionGreenSheetRpt.aspx',perfect='https://wwwn.cdc.gov/inspectionquerytool/inspectionwith100score.aspx';
 const full='https://wwwn.cdc.gov/InspectionQueryTool/InspectionDetailReport.aspx?ColI=MjM2ODA1MDE%3D-MG8u8VzCf%2Bs%3D';
 function stops(r){return calls(r,$('port').value,$('visit').value)}
-function showDay(){
+function showDay(record){
  const d=$('visit').value,place=$('port').value,info=$('ondate')
  info.hidden=!d
  info.replaceChildren()
  if(!d)return
  if(!/^2027-/.test(d)){info.textContent='This snapshot covers only 2027. Choose a date in 2027.';return}
  const {entries,unresolved}=summary([...rows,...missing],place,d)
- const tag=document.createElement('strong')
- tag.textContent=date(d)+' · '+(names[place]||'Both ports')+' · '+entries+' scheduled '+(entries===1?'entry':'entries')
+ info.open=!record
+ const tag=document.createElement('summary')
+ tag.textContent=date(d)+' · '+(names[place]||'Both ports')+' · '+entries+' scheduled '+(entries===1?'entry':'entries')+(unresolved?' · '+unresolved+' unmatched':'')
  info.append(tag)
  const text=document.createElement('div')
  text.textContent=entries?(entries-unresolved)+' matched by name, '+unresolved+' without a match. Totals include all ship names before the search and report filters.':'No scheduled entries in this capture. The schedule may change.'
@@ -62,18 +63,36 @@ function loadRecord(){
  $('visit').value=/^2027-\d\d-\d\d$/.test(params.get('date'))?params.get('date'):''
  $('port').value=['VIC','VAN','BC'].includes(params.get('port'))?params.get('port'):''
  $('q').value=''
- render()
+ // Respect direct links to sections, including controls inside closed disclosures.
+ const target=$(location.hash.slice(1))
+ if(target) revealSection(target)
+ render(params.has('ship'),!!target)
 }
+function revealSection(el){
+ const group=el.closest('details')
+ if(group)group.open=true
+}
+function card(r,keepAnchor=false){
+ if(!keepAnchor)history.replaceState(null,'',recordLink(r))
 
-function card(r){
- history.replaceState(null,'',recordLink(r))
-
- if(!r){$('detail').innerHTML='<h3>No matching ships</h3><p>Try part of the name, reset the filters or check the unmatched BC names.</p>';return}
+ if(!r){
+  const term=$('q').value.trim()
+  const alternate=term && ['all','missing'].find(key=>views[key][1].some(row=>matches(row,'',term)))
+  $('detail').innerHTML='<h3>No matching ships</h3><p>Try a shorter name or change the filters.</p>'
+  if(alternate){
+   const button=document.createElement('button')
+   button.id='broaden'
+   button.textContent=alternate==='missing'?'Check unmatched BC names':'Search all CDC ships'
+   button.onclick=()=>{reset(term,alternate);$('q').focus()}
+   $('detail').append(button)
+  }
+  return
+ }
  const num=(lab,n,d)=>'<div class="number '+(n<86?'low':'')+'"><small>'+lab+'</small><b>'+n+'</b><time datetime="'+d+'">'+date(d)+'</time></div>';
- let s='<div class="tag">'+(r.score===null?'Schedule name only':'U.S. CDC • Vessel Sanitation Program')+'</div><h3>'+r.ship+'</h3>';
+ let s='<h3>'+r.ship+'</h3>';
  if(r.score!==null){
- s+='<div class="scoreline">'+(later(r)?num('Rolling list',100,r.perfect)+'<b>→</b>':'')+num('Green Sheet',r.score,r.date)+'</div>';
- s+='<p><b>'+(r.score<86?'Unsatisfactory':'Satisfactory')+'</b> on '+date(r.date)+'. '+(later(r)?(100-r.score)+' point'+(r.score===99?'':'s')+' lower than the listed 100.':r.perfect?'Both reports show this one inspection.':gap(r)?'This 2026 score of 100 appears only in the Green Sheet of the two lists we checked.':'The rolling list contains no match for this ship in our snapshot.')+'</p>';
+ s+='<div class="scoreline">'+(later(r)?num('Rolling 100',100,r.perfect)+'<b>→</b>':'')+num('Latest CDC',r.score,r.date)+'</div>';
+ s+='<p><b>'+(r.score<86?'Unsatisfactory':'Satisfactory')+'</b> on '+date(r.date)+'. '+(later(r)?(100-r.score)+' point'+(r.score===99?'':'s')+' lower than the listed 100.':r.perfect?'Both reports show this one inspection.':gap(r)?'This 2026 score of 100 appears only in the Green Sheet of the two lists we checked.':'The ship was absent from the rolling 100 list.')+'</p>';
  if(r.ship==='Celebrity Xcel')s+='<div class="note"><b>11 entries under “Violation”</b><br>The April 22 report includes missing wording on a safety sign and low light at a storage rack. Some item numbers recur. '+link(full,'Read the CDC report')+'</div>';
  s+='<div class="flex">'+link(latest,'Green Sheet')+(r.perfect?link(perfect,'Rolling 100 list'):'')+link('https://wwwn.cdc.gov/inspectionquerytool/InspectionSearch.aspx','Search history')+'</div>';
  }else s+='<p>No exact name match in the U.S. snapshot. A blank score says nothing about inspection status.</p>';
@@ -84,13 +103,13 @@ function card(r){
  tick.style.left=String(y/100*100)+'%'
  range.append(tick)
  const count=rows.filter(x=>x.score===y).length
- s+='<div class="distribution"><div class="tag">All '+rows.length+' latest results</div><div class="track">'+range.outerHTML+'</div><div class="ends"><span>0</span><span>86 · cutoff</span><span>100</span></div>'+count+' '+(count===1?'ship has':'ships have')+' this same score. The latest inspection dates differ by ship.</div>'
+ s+='<details class="distribution"><summary>Compare with all '+rows.length+' ships</summary><div class="tag">U.S. CDC · Vessel Sanitation Program</div><div class="track">'+range.outerHTML+'</div><div class="ends"><span>0</span><span>86 · cutoff</span><span>100</span></div>'+count+' '+(count===1?'ship has':'ships have')+' this same score. The latest inspection dates differ by ship.</details>'
  }
  const cs=stops(r);
  s+='<div class="stop"><div class="tag">2027 BC schedule</div>';
  if(cs.length===0)s+='<p>No exact match on either captured schedule. Other spellings are possible.</p>';
  else{
- s+='<p>Open any day in Port Window to see the other scheduled ships. The live schedule may have changed.</p>';
+ s+='<p>Choose a date for the full port schedule. Dates can change.</p>';
  for(let code of ['VAN','VIC']){
  let calls=cs.filter(([port])=>port===code).sort((a,b)=>a[1].localeCompare(b[1]));
  if(calls.length)s+='<strong>'+names[code]+' · '+calls.length+' '+(calls.length===1?'entry':'entries')+'</strong><div class="dates">'+calls.map(([p,d])=>link('https://coolcode.ca/portwindow/?port='+p+'&amp;date='+d+'#timeline',date(d,true))).join('')+'</div>';
@@ -99,32 +118,44 @@ function card(r){
  $('detail').innerHTML=s+'</div><a class="mobile" style="display:none;margin-top:18px" href="#explore">↑ Back to search</a>';
  shareLine($('detail'),()=>recordLink(r))
 }
-function render(reset=true){
- showDay()
+function render(record=false,keepAnchor=false){
+ showDay(record)
  const list=$('list'),search=$('q').value.trim().toLowerCase(),port=$('port').value,order=$('sort').value;
  document.querySelectorAll('#pills button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
- $('hint').textContent=views[view][2];
+ const active=[view!=='all' && views[view][0],names[port]||(port==='BC' && !$('visit').value && 'Either port'),order!=='name' && $('sort').selectedOptions[0].textContent].filter(Boolean)
+ $('active').textContent=active.length?' · '+active.join(' · '):''
+ $('hint').textContent=view==='all'?'':views[view][2];
  visible=views[view][1].filter(r=>matches(r,port,search,$('visit').value));
  visible.sort((a,b)=>(order==='date'?b.date.localeCompare(a.date):order==='score'?a.score-b.score:0)||a.ship.localeCompare(b.ship));
  if(!visible.some(r=>r.ship===chosen))chosen=visible[0]?.ship||'';
  let n=visible.length,c=visible.reduce((s,r)=>s+stops(r).length,0);
- $('count').textContent=n+' '+(view==='missing'?'schedule name':'ship')+(n===1?'':'s')+(port||$('visit').value||view==='missing'?' • '+c+' scheduled '+(c===1?'entry':'entries'):'');
+ $('count').textContent=n+' '+(view==='missing'?'schedule name':'ship')+(n===1?'':'s')+($('visit').value && n===c?' in view':port||$('visit').value||view==='missing'?' • '+c+' scheduled '+(c===1?'entry':'entries'):'');
  $('download').disabled=n===0;
- list.innerHTML=visible.map((r,i)=>'<button class="row" data-idx="'+i+'" aria-current="'+(chosen===r.ship)+'"><div>'+r.ship+'<span>'+(r.date?date(r.date):'Unmatched')+(r.calls.length?' · '+stops(r).length+' BC '+(stops(r).length===1?'call':'calls'): '')+'</span></div><b class="'+(r.score!==null&&r.score<86?'warn':'')+'">'+(later(r)?'100 → ':'')+(r.score??'—')+'</b><i>›</i></button>').join('')||'<p class="muted">No results in this view.</p>';
- card(visible.find(r=>r.ship===chosen));
- if(reset){list.scrollTop=0;const picked=list.querySelector('[aria-current=true]');if(picked)list.scrollTop=Math.max(0,picked.getBoundingClientRect().top-list.getBoundingClientRect().top-60)}
+ list.innerHTML=visible.map((r,i)=>'<button class="row" data-idx="'+i+'" aria-current="'+(chosen===r.ship)+'"><div>'+r.ship+'<span>'+(r.date?date(r.date):'Unmatched')+(r.calls.length?' · '+stops(r).length+' BC '+(stops(r).length===1?'call':'calls'): '')+'</span></div><b class="'+(r.score!==null&&r.score<86?'warn':'')+'">'+(later(r)?'100 → ':'')+(r.score??'—')+'</b><i>›</i></button>').join('');
+ $('explore').classList.toggle('record-first',record || n===1)
+ card(visible.find(r=>r.ship===chosen),keepAnchor);
+ const picked=list.querySelector('[aria-current=true]')
+ list.scrollTop=0
+ if(picked)list.scrollTop=Math.max(0,picked.getBoundingClientRect().top-list.getBoundingClientRect().top-4)
 }
 function choose(ship,focus=false){
  chosen=ship;let pre=$('list').querySelector('[aria-current=true]');if(pre)pre.setAttribute('aria-current','false');
  const ix=visible.findIndex(z=>z.ship===ship);
  $('list').children[ix].setAttribute('aria-current','true');card(visible[ix]);
- if(focus){$('detail').focus({preventScroll:true});$('detail').scrollIntoView({block:'nearest'})}
+ if(focus){
+  $('explore').classList.add('record-first')
+  $('detail').focus({preventScroll:true})
+  $('detail').scrollIntoView({block:'start'})
+ }
 }
 $('list').onclick=e=>{const r=e.target.closest('.row');if(r)choose(visible[Number(r.dataset.idx)].ship,matchMedia('(max-width:740px)').matches)};
 $('pills').innerHTML=Object.entries(views).map(([k,v])=>'<button data-view="'+k+'">'+v[0]+' · '+v[1].length+'</button>').join('');
 $('pills').onclick=e=>{let k=e.target.dataset.view;if(!k)return;view=k;chosen='';$('q').value='';render()};
-function reset(ship=''){$('visit').value='';view='all';$('q').value=ship;$('port').value='';$('sort').value='name';chosen=ship;render()}
-$('clear').onclick=()=>reset();
+function reset(ship='',report='all'){$('visit').value='';view=report;$('q').value=ship;$('port').value='';$('sort').value='name';chosen=ship;render()}
+$('clear').onclick=()=>{reset();$('q').focus()}
+$('q').onkeydown=e=>{
+ if(e.key==='Enter' && !e.isComposing && chosen)choose(chosen,true)
+}
 $('q').oninput=()=>{chosen='';render()};
 $('sort').onchange=$('port').onchange=()=>{chosen='';render()};
 document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{reset(btn.dataset.pick);(matchMedia('(max-width:740px)').matches?$('detail'):$('explore')).scrollIntoView({block:'start'});$('detail').focus({preventScroll:true})});
@@ -135,6 +166,19 @@ $('download').onclick=()=>{
 $('visit').onchange=()=>{chosen='';render()}
 $('dayclear').onclick=()=>{$('visit').value='';render()}
 $('may').onclick=()=>{view='all';$('q').value='';$('port').value='BC';chosen='Anthem of the Seas';$('visit').value='2027-05-07';render()}
-window.addEventListener('hashchange',()=>{if(location.hash.includes('='))loadRecord()})
+document.querySelector('a[href="#methods"]').onclick=()=>{$('methods').open=true}
+$('detail').addEventListener('click',e=>{
+ if(e.target.closest('a[href="#explore"]')){
+  $('explore').classList.remove('record-first')
+  $('q').focus({preventScroll:true})
+ }
+})
+window.addEventListener('hashchange',()=>{
+ if(location.hash.includes('='))loadRecord()
+ else{
+  const target=$(location.hash.slice(1))
+  if(target)revealSection(target)
+ }
+})
 loadRecord()
 document.body.appendChild(document.createElement('span')).id='ready'
