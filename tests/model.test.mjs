@@ -18,3 +18,12 @@ test('date and port include unlinked entries without borrowing a score',()=>{
  assert.deepEqual(m.summary(records,'VAN','2027-07-06'),{entries:2,unresolved:1})
  assert.deepEqual(m.summary(records,'VIC','2027-07-06'),{entries:0,unresolved:0})
 })
+
+test('a pasted name can have accents, punctuation and words in either order',()=>{
+ const ship={ship:'Celebrity Xcel',calls:[['VAN','2027-05-07']]}
+ assert.equal(m.matches(ship,'','xcél, CELEB'),true)
+ assert.equal(m.matches(ship,'VIC','xcel'),false)
+ assert.equal(m.matches(ship,'','-'),false)
+ assert.equal(m.matches(ship,'','celebrity star'),false)
+ assert.equal(m.matches(ship,'','celebrity x'),true)
+})

@@ -11,7 +11,7 @@ Try May 7, 2027 for a day with seven calls across the two ports. Six have an exa
 
 ## Find a ship
 
-Type part of a name to filter immediately. Select a result or press Enter to open its inspection and any scheduled calls. A shared ship link puts the record above the phone list. Expand **2027 BC visits & filters** for dates, reports, ports and sorting. Open the comparison on a record for the full score distribution. Keep the lookup and dated result ahead of the illustrated story on future editions.
+Type part of a name to filter immediately. Words can be out of order. A single match opens its dated record in place. Tap **Find**, select a result or press Enter to jump to its inspection and any scheduled calls. A shared ship link puts the record above the phone list. Try [Celebrity Xcel](https://coolcode.ca/shipcheck/#ship=Celebrity+Xcel) to open a score and its underlying findings. Expand **2027 BC visits & filters** for dates, reports, ports and sorting. Open the comparison on a record for the full score distribution. Keep the lookup and dated result ahead of the illustrated story on future editions.
 
 ## Date search
 

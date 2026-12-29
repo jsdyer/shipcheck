@@ -58,7 +58,8 @@ button{font-weight:670;font-size:.91rem}button:hover{border-color:var(--sea)}
 #detail .distribution{margin-top:14px;border-top:1px solid var(--line)}
 #detail summary{cursor:pointer;font-weight:650;color:var(--sea)}
 #list:empty{display:none}
-.layout:has(#list:empty){grid-template-columns:1fr}
+.layout:has(#list:empty),.single .layout{grid-template-columns:1fr}
+.single #list,.single #caution{display:none}
 #detail #broaden{margin-top:10px}
 
 .pills{gap:6px;margin-bottom:12px}
@@ -137,3 +138,54 @@ nav a{text-decoration:none}
 .ends{display:flex;justify-content:space-between;font-size:.77rem;margin:5px 0}
 .ends span:nth-child(2){margin-left:auto;margin-right:6%}
 @media(max-width:530px){#daybar label{width:100%}#daybar button{flex:1}#daybar input{min-width:0;width:100%}.fields label{min-width:0}}
+
+/* Keep the saved edition next to the heading without repeating the shared toolbar. */
+cc-finder:not([hidden]) ~ header .brand{display:none}
+cc-finder:not([hidden]) ~ header nav{border:0;padding:.75rem 0 0;color:#a0eee5}
+cc-finder:not([hidden]) ~ header h1{padding:.35rem 0 .85rem}
+#explore{margin-top:.8rem}
+#find{background:var(--sea);color:white;min-height:50px;padding-inline:1.3rem}
+#find:disabled{opacity:.7;cursor:default}
+.tools{display:flow-root;border-bottom:1px solid #becfcd}
+#filters{border:0;margin:0}
+#filters summary{padding:.7rem 0;width:fit-content}
+#clear{float:right;min-height:44px;height:auto;font-size:.9rem;margin-left:.5rem;background:none;border:0;color:var(--sea);text-decoration:underline;text-underline-offset:3px}
+#daybar{clear:both}
+#explore .layout{margin-top:.65rem}
+.results{min-width:0}
+#caution{margin:.25rem 0 .45rem}
+#hint:not(:empty){margin-bottom:.55rem}
+#detail{padding:clamp(.82rem,2vw,1.2rem)}
+#detail h3{margin-bottom:.5rem}
+#detail .number:only-child{display:grid;grid-template-columns:auto 1fr;column-gap:1rem;align-items:center;padding:.72rem .86rem}
+#detail .number:only-child b{grid-column:1;grid-row:1/3;margin:0;font-size:2.4rem}
+.number:only-child small{grid-column:2;font-size:.75rem}
+.number:only-child time{grid-column:2;font-size:.94rem}
+.verdict b{color:var(--navy)}
+.note{margin:.65rem 0;border-radius:0 .5rem .5rem 0}
+#detail .flex{gap:.3rem 1rem}
+#detail .distribution,.stop{margin-top:.6rem;padding-top:.7rem}
+#detail .distribution .tag{margin-top:.75rem}
+#detail .stop p{margin:.25rem 0}
+#detail .shareLine{margin-top:.6rem}
+#detail .mobile{display:none;margin-top:.7rem}
+@media(max-width:740px){
+ #filters summary{font-size:.92rem}
+ #explore .layout{gap:.7rem}
+ .record-first .results{grid-row:2}
+ #list{padding-inline:.1rem}
+}
+@media(max-width:375px){
+ #find{padding-inline:.95rem}
+ #q{font-size:1rem}
+ #filters summary{font-size:.86rem}
+ #detail .number:only-child{column-gap:.6rem}
+}
+@media(min-width:741px){
+ .single #detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem}
+ .single #detail .distribution,.single .stop:first-child{border:0;padding:0;margin-top:0}
+ .single .more-record{padding-left:1.5rem;border-left:1px solid var(--line)}
+ .single .bar{justify-content:flex-start}
+ .single #count{flex:none;min-width:auto}
+}
+@media print{.results,#detail .mobile{display:none!important}}

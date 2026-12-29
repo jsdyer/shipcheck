@@ -1,5 +1,5 @@
 import {shareLine} from './share.mjs'
-import {later,gap,calls,matches,summary} from './model.mjs'
+import {later,gap,calls,matches,summary} from './model.mjs?v=20261229'
 const data=await fetch('./data/ships.json').then(r=>r.json())
 for(const name of [...data.rows.map(r=>r.ship),...data.orphan.map(r=>r[0])]){
  if (/[<>&"]/.test(name)) throw Error("Invalid ship label")
@@ -15,7 +15,10 @@ const views={
  missing:['Unmatched BC names',missing,'The schedule spelling has no exact CDC match here. An abbreviation or alias might explain it. No score was assigned.']
 };
 let view='all',chosen='Carnival Breeze',visible=[];
-const date=(v,short=false)=>new Date(v+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',...(!short&&{year:'numeric'}),timeZone:'UTC'});
+// Reuse formatters when typing through the list of dated results.
+const calendar=short=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',...(!short&&{year:'numeric'}),timeZone:'UTC'})
+const fullDate=calendar(false), shortDate=calendar(true)
+const date=(v,short=false)=>(short?shortDate:fullDate).format(new Date(v+'T12:00:00Z'))
 const link=(url,title)=>'<a target="_blank" rel="noreferrer" href="'+url+'">'+title+' ↗</a>';
 const latest='https://wwwn.cdc.gov/inspectionquerytool/InspectionGreenSheetRpt.aspx',perfect='https://wwwn.cdc.gov/inspectionquerytool/inspectionwith100score.aspx';
 const full='https://wwwn.cdc.gov/InspectionQueryTool/InspectionDetailReport.aspx?ColI=MjM2ODA1MDE%3D-MG8u8VzCf%2Bs%3D';
@@ -89,34 +92,38 @@ function card(r,keepAnchor=false){
   return
  }
  const num=(lab,n,d)=>'<div class="number '+(n<86?'low':'')+'"><small>'+lab+'</small><b>'+n+'</b><time datetime="'+d+'">'+date(d)+'</time></div>';
- let s='<h3>'+r.ship+'</h3>';
+ let s='<div class="reading"><h3>'+r.ship+'</h3>';
  if(r.score!==null){
- s+='<div class="scoreline">'+(later(r)?num('Rolling 100',100,r.perfect)+'<b>→</b>':'')+num('Latest CDC',r.score,r.date)+'</div>';
- s+='<p><b>'+(r.score<86?'Unsatisfactory':'Satisfactory')+'</b> on '+date(r.date)+'. '+(later(r)?(100-r.score)+' point'+(r.score===99?'':'s')+' lower than the listed 100.':r.perfect?'Both reports show this one inspection.':gap(r)?'This 2026 score of 100 appears only in the Green Sheet of the two lists we checked.':'The ship was absent from the rolling 100 list.')+'</p>';
- if(r.ship==='Celebrity Xcel')s+='<div class="note"><b>11 entries under “Violation”</b><br>The April 22 report includes missing wording on a safety sign and low light at a storage rack. Some item numbers recur. '+link(full,'Read the CDC report')+'</div>';
+ const changed=later(r)
+ const status=r.score<86?'Unsatisfactory':'Satisfactory'
+ s+='<div class="scoreline">'+(changed?num('Rolling 100',100,r.perfect)+'<b aria-label="then">→</b>':'')+num('Latest CDC',r.score,r.date)+'</div>';
+ s+='<p class="verdict"><b>'+status+'</b> · 86 required on that date. Conditions can change.</p>'
+ const context=changed?(100-r.score)+' point'+(r.score===99?'':'s')+' lower than the listed 100.':r.perfect?'Both reports show this one inspection.':gap(r)?'The Green Sheet shows a 100 for this ship in 2026, but it was missing from the rolling 100 list.':'This ship was absent from the rolling 100 list.'
+ if(changed)s+='<p class="change">'+context+'</p>'
+ if(r.ship==='Celebrity Xcel')s+='<div class="note"><b>11 entries under “Violation”</b><br>The report lists missing wording on a safety sign and low light at a storage rack. Some item numbers recur. '+link(full,'Read the CDC report')+'</div>';
  s+='<div class="flex">'+link(latest,'Green Sheet')+(r.perfect?link(perfect,'Rolling 100 list'):'')+link('https://wwwn.cdc.gov/inspectionquerytool/InspectionSearch.aspx','Search history')+'</div>';
- }else s+='<p>No exact name match in the U.S. snapshot. A blank score says nothing about inspection status.</p>';
- if(r.score!==null){
+ s+='</div><div class="more-record">'
  const y=r.score, range=document.createElement('div')
  range.className='range'
  const tick=document.createElement('span')
  tick.style.left=String(y/100*100)+'%'
  range.append(tick)
  const count=rows.filter(x=>x.score===y).length
- s+='<details class="distribution"><summary>Compare with all '+rows.length+' ships</summary><div class="tag">U.S. CDC · Vessel Sanitation Program</div><div class="track">'+range.outerHTML+'</div><div class="ends"><span>0</span><span>86 · cutoff</span><span>100</span></div>'+count+' '+(count===1?'ship has':'ships have')+' this same score. The latest inspection dates differ by ship.</details>'
+ s+='<details class="distribution"><summary>Compare with all '+rows.length+' ships</summary>'+(changed?'':'<p>'+context+'</p>')+'<div class="tag">U.S. CDC · Vessel Sanitation Program</div><div class="track">'+range.outerHTML+'</div><div class="ends"><span>0</span><span>86 · cutoff</span><span>100</span></div>'+count+' '+(count===1?'ship has':'ships have')+' this same score. The latest inspection dates differ by ship.</details>'
  }
+ else s+='<p>No exact name match in the U.S. snapshot. A blank score says nothing about inspection status.</p></div><div class="more-record">';
  const cs=stops(r);
  s+='<div class="stop"><div class="tag">2027 BC schedule</div>';
- if(cs.length===0)s+='<p>No exact match on either captured schedule. Other spellings are possible.</p>';
+ if(cs.length===0)s+='<p>No exact name match. Other spellings are possible.</p>';
  else{
- s+='<p>Choose a date for the full port schedule. Dates can change.</p>';
+ s+='<p>Choose a date to see the full schedule. Dates may change.</p>';
  for(let code of ['VAN','VIC']){
  let calls=cs.filter(([port])=>port===code).sort((a,b)=>a[1].localeCompare(b[1]));
  if(calls.length)s+='<strong>'+names[code]+' · '+calls.length+' '+(calls.length===1?'entry':'entries')+'</strong><div class="dates">'+calls.map(([p,d])=>link('https://coolcode.ca/portwindow/?port='+p+'&amp;date='+d+'#timeline',date(d,true))).join('')+'</div>';
  }
  }
- $('detail').innerHTML=s+'</div><a class="mobile" style="display:none;margin-top:18px" href="#explore">↑ Back to search</a>';
- shareLine($('detail'),()=>recordLink(r))
+ $('detail').innerHTML=s+'</div><a class="mobile" href="#explore">↑ Back to search</a></div>';
+ shareLine($('detail').querySelector('.more-record'),()=>recordLink(r))
 }
 function render(record=false,keepAnchor=false){
  showDay(record)
@@ -131,12 +138,15 @@ function render(record=false,keepAnchor=false){
  let n=visible.length,c=visible.reduce((s,r)=>s+stops(r).length,0);
  $('count').textContent=n+' '+(view==='missing'?'schedule name':'ship')+(n===1?'':'s')+($('visit').value && n===c?' in view':port||$('visit').value||view==='missing'?' • '+c+' scheduled '+(c===1?'entry':'entries'):'');
  $('download').disabled=n===0;
+ $('find').disabled=n===0;
  list.innerHTML=visible.map((r,i)=>'<button class="row" data-idx="'+i+'" aria-current="'+(chosen===r.ship)+'"><div>'+r.ship+'<span>'+(r.date?date(r.date):'Unmatched')+(r.calls.length?' · '+stops(r).length+' BC '+(stops(r).length===1?'call':'calls'): '')+'</span></div><b class="'+(r.score!==null&&r.score<86?'warn':'')+'">'+(later(r)?'100 → ':'')+(r.score??'—')+'</b><i>›</i></button>').join('');
- $('explore').classList.toggle('record-first',record || n===1)
+ $('explore').classList.toggle('record-first',record || n<=1)
+ $('explore').classList.toggle('single',n===1)
+ $('q').placeholder=record?'Find another ship':'Try Carnival Breeze'
  card(visible.find(r=>r.ship===chosen),keepAnchor);
  const picked=list.querySelector('[aria-current=true]')
  list.scrollTop=0
- if(picked)list.scrollTop=Math.max(0,picked.getBoundingClientRect().top-list.getBoundingClientRect().top-4)
+ if(picked && n>1)list.scrollTop=Math.max(0,picked.getBoundingClientRect().top-list.getBoundingClientRect().top-4)
 }
 function choose(ship,focus=false){
  chosen=ship;let pre=$('list').querySelector('[aria-current=true]');if(pre)pre.setAttribute('aria-current','false');
@@ -153,6 +163,7 @@ $('pills').innerHTML=Object.entries(views).map(([k,v])=>'<button data-view="'+k+
 $('pills').onclick=e=>{let k=e.target.dataset.view;if(!k)return;view=k;chosen='';$('q').value='';render()};
 function reset(ship='',report='all'){$('visit').value='';view=report;$('q').value=ship;$('port').value='';$('sort').value='name';chosen=ship;render()}
 $('clear').onclick=()=>{reset();$('q').focus()}
+$('find').onclick=()=>{if(chosen)choose(chosen,true)}
 $('q').onkeydown=e=>{
  if(e.key==='Enter' && !e.isComposing && chosen)choose(chosen,true)
 }
@@ -168,8 +179,11 @@ $('dayclear').onclick=()=>{$('visit').value='';render()}
 $('may').onclick=()=>{view='all';$('q').value='';$('port').value='BC';chosen='Anthem of the Seas';$('visit').value='2027-05-07';render()}
 document.querySelector('a[href="#methods"]').onclick=()=>{$('methods').open=true}
 $('detail').addEventListener('click',e=>{
- if(e.target.closest('a[href="#explore"]')){
+ if(e.target.closest('a[href="#explore"]')&&!e.button&&!e.altKey&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey){
+  e.preventDefault()
+  if(location.hash!=='#explore')history.pushState(null,'','#explore')
   $('explore').classList.remove('record-first')
+  $('explore').scrollIntoView({block:'start'})
   $('q').focus({preventScroll:true})
  }
 })

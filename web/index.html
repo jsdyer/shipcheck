@@ -6,13 +6,13 @@
 <meta name="referrer" content="no-referrer">
 <title>Compare cruise ship inspection scores and BC port calls · CoolCode</title>
 <meta name="description" content="{{DESCRIPTION}}">
-<link rel="stylesheet" href="./style.css?v=20261228">
-<script type="module" src="./app.mjs?v=20261228"></script>
+<link rel="stylesheet" href="./style.css?v=20261229">
+<script type="module" src="./app.mjs?v=20261229"></script>
 {{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}">
 
 <header><div class="wrap">
-<nav><span class="brand"><i>≋</i> <a href="https://coolcode.ca/">CoolCode</a> &nbsp; / &nbsp; {{TITLE}}</span><span class="mono">Snapshot • 22 Dec 2026</span></nav>
+<nav><span class="brand"><i>≋</i> <a href="https://coolcode.ca/">CoolCode</a> &nbsp; / &nbsp; {{TITLE}}</span><span class="mono">U.S. CDC · Saved 22 Dec 2026</span></nav>
 <h1>Cruise ship inspection scores</h1>
 </div></header>
 <main class="wrap">
@@ -21,9 +21,9 @@
 <div id="controls">
 <div class="lookup">
 <label>Ship name<input type="search" id="q" placeholder="Try Carnival Breeze" autocomplete="off" enterkeyhint="go" aria-controls="list detail"></label>
-<button id="clear">Reset</button>
+<button id="find" type="button">Find</button>
 </div>
-<p class="muted" id="caution">U.S. CDC · 86 or above was satisfactory on the inspection date. Conditions can change.</p>
+<div class="tools"><button id="clear" type="button">Reset</button>
 <details id="filters"><summary>2027 BC visits &amp; filters<span id="active"></span></summary>
 <div id="daybar">
 <label>2027 visit date (optional)<input type="date" min="2027-01-01" max="2027-12-31" id="visit"></label>
@@ -35,13 +35,16 @@
 
 <label>2027 schedule<select id="port"><option value="">All ships</option><option value="BC">Either BC port</option><option value="VAN">Vancouver</option><option value="VIC">Victoria</option></select></label>
 <label>Sort by<select id="sort"><option value="name">Ship name</option><option value="date">Newest first</option><option value="score">Lowest score</option></select></label>
-</div></details>
+</div></details></div>
 <details id="ondate" hidden></details>
 </div>
-<div class="bar"><strong role="status" id="count"></strong><button id="download">↓ Export CSV</button></div>
-<p class="muted" id="hint"></p>
 <div class="layout">
+<div class="results">
+<div class="bar"><strong role="status" id="count"></strong><button id="download">↓ Export CSV</button></div>
+<p class="muted" id="caution">86+ was satisfactory on the inspection date.</p>
+<p class="muted" id="hint"></p>
 <div id="list" role="region" aria-label="Matching ships"></div>
+</div>
 <article class="card shipinfo" id="detail" tabindex="-1" aria-label="Selected ship"></article>
 </div>
 </section>

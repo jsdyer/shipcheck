@@ -30,6 +30,19 @@ with sync_playwright() as pl:
         assert page.locator('#q').bounding_box()['y'] < 290
         assert not page.is_visible('#visit')
         assert page.locator('.row').first.is_visible()
+        page.fill('#q','Xcel Celebrity')
+        assert page.locator('#list .row').count()==1
+        assert page.inner_text('#detail h3')=='Celebrity Xcel'
+        assert page.is_hidden('#list') and page.is_visible('#download')
+        assert page.inner_text('#detail .number b')=='100'
+        assert page.locator('#detail time').get_attribute('datetime')=='2026-04-22'
+        assert page.locator('#detail .number b').bounding_box()['y'] < 500
+        assert 'Xcel%20Celebrity' not in page.url and page.url.endswith('#ship=Celebrity+Xcel')
+        page.click('#find')
+        assert page.locator('#detail').evaluate('(el)=>el === document.activeElement')
+        if width<741:
+            page.locator('#detail .mobile').click()
+            assert page.locator('#q').evaluate('(el)=>el === document.activeElement')
         page.fill('#q','Celebrity Xcel')
         assert page.locator('#detail h3').bounding_box()['y'] < 550
         assert '11 entries' in page.inner_text('#detail')
@@ -40,6 +53,9 @@ with sync_playwright() as pl:
         page.evaluate("scrollTo(0,0)")
         assert page.inner_text('#detail h3') == 'Celebrity Xcel'
         assert page.locator('#detail h3').bounding_box()['y'] < 550
+        assert page.is_visible('#detail .shareLine button')
+        assert page.is_visible('#detail .note a')
+        assert 'Find another ship' == page.locator('#q').get_attribute('placeholder')
         page.click('#detail summary')
         assert page.is_visible('#detail .range')
         page.click('#clear')
@@ -56,7 +72,7 @@ with sync_playwright() as pl:
         assert '572' in page.inner_text('#count') and '41' in page.inner_text('#count')
         page.click('#clear')
         page.fill('#q','no results please')
-        assert page.is_disabled('#download')
+        assert page.is_disabled('#download') and page.is_disabled('#find')
         page.click('#clear')
         page.click('[data-view=later]')
         with page.expect_download() as resp:page.click('#download')
